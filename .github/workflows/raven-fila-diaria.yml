@@ -1,0 +1,28 @@
+name: Raven - fila diária do catálogo
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/fila-diaria-ofertas.mjs'
+      - '.github/workflows/raven-fila-diaria.yml'
+permissions:
+  contents: read
+jobs:
+  review-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar priorização
+        run: node tools/fila-diaria-ofertas.mjs --test
+      - name: Gerar fila sem alterar catálogo
+        run: node tools/fila-diaria-ofertas.mjs fila-revisao-raven.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fila-revisao-raven
+          path: fila-revisao-raven.json
+          retention-days: 7
