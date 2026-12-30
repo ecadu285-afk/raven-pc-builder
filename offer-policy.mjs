@@ -1,3 +1,4 @@
+import {stockHidden} from './stock-monitor.mjs';
 /** RAVEN 6.2 — regras compartilhadas de publicação.
  * Uso no navegador e no Node.js. Não confirma estoque, preço ou comissão.
  */
@@ -44,6 +45,7 @@ export function auditOffer(o, now = new Date()) {
   if (!o.modelName && !o.title) warnings.push('Nome do modelo ausente');
   if (o.reviewStatus === 'hold' || o.reviewStatus === 'rejected') errors.push('Oferta bloqueada para revisão');
   if (o.reviewStatus === 'pending') errors.push('Oferta aguardando aprovação');
+  if (stockHidden(o.stockState)) errors.push('Indisponibilidade confirmada pelo monitor');
   const title=clean(o.title);
   if (o.category === 'cpu' && /(?:\bpc\s+gamer\b|\bcomputador\s+completo\b|\bcpu\s+gamer\b|\bdesktop\s+completo\b)/i.test(title))
     errors.push('Possível computador completo classificado como processador');
